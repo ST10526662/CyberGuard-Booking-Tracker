@@ -158,7 +158,7 @@ public class Booking {
         sc.nextLine();
         Client client = new Client(company, contact, email, employees);
         List<Service> selectedServices = new ArrayList<>();
-        
+
         //add one or more services to the quote
         boolean addingServices = true;
         while (addingServices) {
@@ -176,9 +176,19 @@ public class Booking {
             String more = sc.nextLine().trim();
             addingServices = more.equalsIgnoreCase("yes");
         }
+        String date = "";
+        while (true) {
+            System.out.print("Enter booking date(e.g. 15 Dec 2026): ");
+            date = sc.nextLine().trim();
 
-        System.out.print("Enter booking date(e.g. 15 Dec 2026): ");
-        String date = sc.nextLine().trim();
+            if (date.isBlank()) {
+                System.out.println("Booking date cannot be blank. Please enter a date.");
+            } else if (isDateTaken(bookings, date)) {
+                System.out.println("Sorry, \"" + date + "\" is already booked. Please choose another date.");
+            } else {
+                break;
+            }
+        }
 
         System.out.println("Is this urgent? (yes/no): ");
         boolean urgent = sc.nextLine().trim().equalsIgnoreCase("yes");
@@ -259,6 +269,10 @@ public class Booking {
         String newDate = sc.nextLine().trim();
         if (newDate.isBlank()) {
             System.out.println("Date cannot be blank. Reschedule cancelled.");
+            return;
+        }
+        if(isDateTaken(bookings, newDate, target)){
+            System.out.println("Sorry, \"" + newDate + "\" is already booked. Reschedule cancelled.");
             return;
         }
         target.rescheduleBooking(newDate);
@@ -360,6 +374,26 @@ public class Booking {
                     + " | Quote: R" + String.format("%.2f", b.getTotalRate()));
 
         }
+    }
+
+    public static boolean isDateTaken(List<Booking> bookings, String date) {
+        return isDateTaken(bookings, date, null);
+    }
+
+    public static boolean isDateTaken(List<Booking> bookings, String date, Booking ignoreBooking) {
+        if (bookings == null || date == null || date.isBlank()) {
+            return false;
+        }
+        String normalizedTarget = date.trim();
+        for (Booking b : bookings) {
+            if (b == ignoreBooking || b.getDate() == null) {
+                continue;
+            }
+            if (b.getDate().trim().equalsIgnoreCase(normalizedTarget)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public Client getClient() {
